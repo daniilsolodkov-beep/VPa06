@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Чек {{ invoice.invoice_id }}</title>
+  <style>
+    @page { size: A5; margin: 12mm; }
+
+    body {
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 10.5pt;
+      color: #111;
+      line-height: 1.4;
+    }
+
+    .center { text-align: center; }
+    h1 {
+      margin: 0;
+      font-size: 16pt;
+      letter-spacing: 0.12em;
+    }
+    .shop { font-weight: 700; font-size: 12.5pt; margin-top: 4px; }
+    .rule {
+      border-top: 1px dashed #222;
+      margin: 10px 0;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 3px 0; vertical-align: top; }
+    .num { text-align: right; white-space: nowrap; padding-left: 8px; }
+    .total td {
+      padding-top: 8px;
+      font-size: 13pt;
+      font-weight: 700;
+    }
+    .muted { color: #333; font-size: 9.5pt; }
+  </style>
+</head>
+<body>
+  <div class="center">
+    <h1>ЧЕК</h1>
+    {% if invoice.seller_name %}<div class="shop">{{ invoice.seller_name }}</div>{% endif %}
+    {% if invoice.seller_address %}<div class="muted">{{ invoice.seller_address }}</div>{% endif %}
+    {% if invoice.seller_inn %}<div class="muted">ИНН {{ invoice.seller_inn }}</div>{% endif %}
+  </div>
+
+  <div class="rule"></div>
+  <div>№ {{ invoice.invoice_id }}{% if invoice.date %} · {{ invoice.date }}{% endif %}</div>
+  {% if invoice.buyer_name %}<div>Покупатель: {{ invoice.buyer_name }}</div>{% endif %}
+  <div class="rule"></div>
+
+  <table>
+    {% for item in invoice.items %}
+    <tr>
+      <td>
+        {{ item.name }}
+        <div class="muted">{{ item.qty }} × {{ item.price }}</div>
+      </td>
+      <td class="num">{{ item.line_total }}</td>
+    </tr>
+    {% else %}
+    <tr><td>Позиции не указаны</td><td></td></tr>
+    {% endfor %}
+    <tr class="total">
+      <td>Итого</td>
+      <td class="num">{{ invoice.total }}</td>
+    </tr>
+  </table>
+
+  {% if invoice.notes %}
+  <div class="rule"></div>
+  <div>{{ invoice.notes }}</div>
+  {% endif %}
+
+  <div class="rule"></div>
+  <div class="center muted">Спасибо</div>
+</body>
+</html>

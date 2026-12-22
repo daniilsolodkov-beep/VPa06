@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Счёт {{ invoice.invoice_id }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 16mm 18mm 16mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 10.5pt;
+      color: #1c1c1c;
+      line-height: 1.45;
+    }
+
+    table.top {
+      width: 100%;
+      border-bottom: 2.5px solid #1f3a5f;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+      border-collapse: collapse;
+    }
+
+    table.top td { vertical-align: bottom; padding: 0 0 10px 0; }
+
+    .brand {
+      font-size: 10pt;
+      letter-spacing: 0.16em;
+      color: #1f3a5f;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 2px 0 0 0;
+      font-size: 22pt;
+      font-weight: 700;
+      color: #1f3a5f;
+    }
+
+    .meta { text-align: right; }
+    .meta .id { font-size: 14pt; font-weight: 700; color: #1f3a5f; }
+
+    table.parties {
+      width: 100%;
+      margin: 0 0 18px 0;
+      border-collapse: separate;
+      border-spacing: 10px 0;
+    }
+
+    table.parties td {
+      width: 50%;
+      vertical-align: top;
+      background: #f3f6fa;
+      padding: 12px 14px;
+    }
+
+    .label {
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5c6b80;
+      margin-bottom: 4px;
+    }
+
+    .name { font-weight: 700; font-size: 12pt; margin-bottom: 2px; }
+    .muted { color: #333; }
+
+    table.lines { width: 100%; border-collapse: collapse; }
+
+    table.lines th {
+      text-align: left;
+      font-size: 8pt;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: #1f3a5f;
+      padding: 8px;
+      font-weight: 700;
+    }
+
+    table.lines td {
+      padding: 8px;
+      border-bottom: 1px solid #e1e6ee;
+      vertical-align: top;
+    }
+
+    .num { text-align: right; white-space: nowrap; }
+
+    table.total-wrap { width: 100%; margin-top: 12px; border-collapse: collapse; }
+    table.total-wrap td { text-align: right; padding: 0; }
+    .total-label {
+      color: #5c6b80;
+      padding-right: 14px;
+      font-size: 11pt;
+    }
+    .total-value {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #1f3a5f;
+    }
+
+    .notes { margin-top: 22px; }
+    .foot {
+      margin-top: 28px;
+      font-size: 8.5pt;
+      color: #7a8696;
+    }
+  </style>
+</head>
+<body>
+  <table class="top">
+    <tr>
+      <td>
+        <div class="brand">ДОКУМЕНТ</div>
+        <h1>Счёт на оплату</h1>
+      </td>
+      <td class="meta">
+        <div class="id">№ {{ invoice.invoice_id }}</div>
+        {% if invoice.date %}<div>от {{ invoice.date }}</div>{% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <table class="parties">
+    <tr>
+      <td>
+        <div class="label">Продавец</div>
+        {% if invoice.seller_name %}<div class="name">{{ invoice.seller_name }}</div>{% endif %}
+        {% if invoice.seller_address %}<div class="muted">{{ invoice.seller_address }}</div>{% endif %}
+        {% if invoice.seller_inn %}<div class="muted">ИНН {{ invoice.seller_inn }}</div>{% endif %}
+      </td>
+      <td>
+        <div class="label">Покупатель</div>
+        {% if invoice.buyer_name %}<div class="name">{{ invoice.buyer_name }}</div>{% endif %}
+        {% if invoice.buyer_address %}<div class="muted">{{ invoice.buyer_address }}</div>{% endif %}
+        {% if invoice.buyer_inn %}<div class="muted">ИНН {{ invoice.buyer_inn }}</div>{% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Наименование</th>
+        <th class="num">Кол-во</th>
+        <th class="num">Цена</th>
+        <th class="num">Сумма</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in invoice.items %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td class="num">{{ item.qty }}</td>
+        <td class="num">{{ item.price }}</td>
+        <td class="num">{{ item.line_total }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4">Позиции не указаны</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="total-wrap">
+    <tr>
+      <td>
+        <span class="total-label">Итого</span>
+        <span class="total-value">{{ invoice.total }}</span>
+      </td>
+    </tr>
+  </table>
+
+  {% if invoice.notes %}
+  <div class="notes">
+    <div class="label">Примечание</div>
+    <div>{{ invoice.notes }}</div>
+  </div>
+  {% endif %}
+
+  <div class="foot">Суммы указаны в валюте документа.</div>
+</body>
+</html>
